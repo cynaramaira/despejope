@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pernambuco: Sob a Sombra do Despejo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --laranja-jamildo: #f83d03;
+            --azul-jamildo: #024796;
+            --fundo-escuro: #111827;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background-color: var(--fundo-escuro);
+            color: #F3F4F6;
+        }
+        
+        #scene-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 1s ease;
+        }
+
+        .jamildo-logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+        }
+        .jamildo-logo img {
+            width: 120px;
+        }
+        
+        /* --- ESTADO INICIAL --- */
+        #initial-state {
+            text-align: center;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #initial-state.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+
+        #initial-state h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(2, 71, 150, 0.5);
+        }
+        
+        #initial-state h2 {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 700;
+            color: #E5E7EB;
+            margin-top: 0.5rem;
+        }
+        #initial-state h2 span {
+            color: var(--laranja-jamildo);
+            font-weight: 900;
+        }
+
+        #cta-button {
+            margin-top: 2rem;
+            padding: 0.75rem 2rem;
+            background-color: var(--laranja-jamildo);
+            color: white;
+            font-weight: 700;
+            border-radius: 9999px;
+            border: 2px solid #f85d23;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        #cta-button:hover {
+            transform: scale(1.05);
+            background-color: #e73403;
+        }
+        
+        /* --- ESTADO INTERATIVO --- */
+        #interactive-state {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease 0.3s;
+            pointer-events: none;
+        }
+        #interactive-state.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        #precarious-house {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 200px;
+            z-index: 10;
+        }
+        
+        .shadow-hotspot {
+            position: absolute;
+            z-index: 15;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .shadow-hotspot:hover {
+            transform: scale(1.1);
+        }
+        .shadow-hotspot .icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(2, 71, 150, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(2, 71, 150, 0.7);
+            backdrop-filter: blur(5px);
+        }
+        .shadow-hotspot .label {
+            position: absolute;
+            width: 150px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #D1D5DB;
+        }
+
+        #hotspot-ranking { top: 20%; left: 30%; }
+        #hotspot-ranking .label { top: 70px; }
+        #hotspot-rent { top: 35%; right: 25%; }
+        #hotspot-rent .label { top: 70px; }
+        #hotspot-profile { bottom: 20%; right: 35%; }
+        #hotspot-profile .label { bottom: 70px; }
+        #hotspot-conflict { bottom: 25%; left: 20%; }
+        #hotspot-conflict .label { bottom: 70px; }
+        
+        @keyframes pulse-shadow {
+            0% { box-shadow: 0 0 0 0 rgba(248, 61, 3, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(248, 61, 3, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(248, 61, 3, 0); }
+        }
+        .shadow-pulse {
+            animation: pulse-shadow 2.5s infinite;
+        }
+
+        #info-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 90%;
+            max-width: 500px;
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        #info-panel.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <a href="https://jamildo.com" target="_blank" class="jamildo-logo">
+        <img src="https://jamildo.com/media/uploads/logojamildo.png" alt="Logo Jamildo"
+             onerror="this.onerror=null;this.src='https://placehold.co/120x40/024796/ffffff?text=Jamildo';">
+    </a>
+
+    <div id="scene-container">
+
+        <!-- ESTADO INICIAL -->
+        <div id="initial-state">
+            <h1>PERNAMBUCO SOB A<br><span style="color:var(--laranja-jamildo)">SOMBRA DO DESPEJO</span></h1>
+            <h2>2º estado do Brasil com mais famílias ameaçadas de remoção forçada.</h2>
+            <button id="cta-button">Entenda as Pressões &rarr;</button>
+        </div>
+
+        <!-- ESTADO INTERATIVO -->
+        <div id="interactive-state">
+            <div id="precarious-house">
+                 <svg viewBox="0 0 100 133" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 0L0 25V133H100V25L50 0Z" fill="#F3F4F6"/>
+                    <path d="M40 133V80H60V133H40Z" fill="#111827"/>
+                    <rect x="20" y="40" width="20" height="20" fill="#111827"/>
+                    <rect x="60" y="40" width="20" height="20" fill="#111827"/>
+                </svg>
+            </div>
+
+            <!-- Hotspots -->
+            <div id="hotspot-ranking" class="shadow-hotspot">
+                <div class="icon shadow-pulse"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#F3F4F6" viewBox="0 0 256 256"><path d="M240,128a15.87,15.87,0,0,1-12.24,15.54L135.59,173,113.77,243.6A16,16,0,0,1,82.08,245.5l-72-48A16,16,0,0,1,0,182.09V48a16,16,0,0,1,16-16H224a16,16,0,0,1,16,16ZM16,48V182.09l72,48L111.83,160H224V48Z"></path></svg></div>
+                <div class="label">Ranking Nacional</div>
+            </div>
+            <div id="hotspot-rent" class="shadow-hotspot">
+                <div class="icon shadow-pulse"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#F3F4F6" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm40-88a40,40,0,1,1-40-40A40,40,0,0,1,168,128Z"></path></svg></div>
+                <div class="label">O Peso do Aluguel</div>
+            </div>
+             <div id="hotspot-profile" class="shadow-hotspot">
+                <div class="icon shadow-pulse"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#F3F4F6" viewBox="0 0 256 256"><path d="M234.38,210a112.28,112.28,0,0,0-43.15-40.48,88.31,88.31,0,1,0-126.46,0A112.28,112.28,0,0,0,21.62,210a12,12,0,1,0,20.76,12,88.29,88.29,0,0,1,151.24,0,12,12,0,0,0,20.76-12ZM128,160a72,72,0,1,1,72-72A72.08,72.08,0,0,1,128,160Z"></path></svg></div>
+                <div class="label">Perfil da Ameaça</div>
+            </div>
+             <div id="hotspot-conflict" class="shadow-hotspot">
+                <div class="icon shadow-pulse"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#F3F4F6" viewBox="0 0 256 256"><path d="M240,104v96a16,16,0,0,1-16,16H184a16,16,0,0,1-16-16V168h40v-8H168v-8h48v-8H168v-8h56v-8H168v-8h40v-8H168v-8h56a16,16,0,0,1,16,16Zm-88-64H32A16,16,0,0,0,16,56V216H80V120h56a16,16,0,0,0,16-16V56A16,16,0,0,0,136,40Zm-72,64V64h72v40Z"></path></svg></div>
+                <div class="label">Conflitos: Campo e Cidade</div>
+            </div>
+
+        </div>
+
+        <!-- PAINEL DE INFORMAÇÕES -->
+        <div id="info-panel">
+            <div class="p-6">
+                <div class="flex justify-between items-start">
+                    <h3 id="panel-title" class="text-2xl font-black mb-4" style="color:var(--laranja-jamildo)"></h3>
+                    <button id="close-panel-btn" class="text-2xl text-gray-400 hover:text-white">&times;</button>
+                </div>
+                <div id="panel-content" class="text-gray-300 space-y-4"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const initialState = document.getElementById('initial-state');
+        const ctaButton = document.getElementById('cta-button');
+        const interactiveState = document.getElementById('interactive-state');
+        const infoPanel = document.getElementById('info-panel');
+        const panelTitle = document.getElementById('panel-title');
+        const panelContent = document.getElementById('panel-content');
+        const closePanelBtn = document.getElementById('close-panel-btn');
+
+        const hotspots = {
+            ranking: document.getElementById('hotspot-ranking'),
+            rent: document.getElementById('hotspot-rent'),
+            profile: document.getElementById('hotspot-profile'),
+            conflict: document.getElementById('hotspot-conflict'),
+        };
+
+        const data = {
+            ranking: {
+                title: "Ranking Nacional",
+                content: `<p>Pernambuco é o 2º estado com mais famílias ameaçadas de despejo. Veja o ranking (famílias ameaçadas):</p>
+                          <ol class="list-decimal list-inside mt-2 space-y-1 text-left text-sm">
+                            <li><strong>São Paulo:</strong> ~150.000</li>
+                            <li class="bg-orange-500/20 px-2 py-1 rounded-md"><strong>Pernambuco:</strong> 62.381</li>
+                            <li><strong>Amazonas:</strong> ~50.000</li>
+                            <li><strong>Pará:</strong> ~48.000</li>
+                            <li><strong>Rio de Janeiro:</strong> ~45.000</li>
+                            <li><strong>Paraná:</strong> ~40.000</li>
+                            <li><strong>Rondônia:</strong> ~35.000</li>
+                            <li><strong>Rio Grande do Sul:</strong> ~28.000</li>
+                            <li><strong>Ceará:</strong> ~25.000</li>
+                            <li><strong>Paraíba:</strong> ~20.000</li>
+                          </ol>
+                          <p class="text-xs text-gray-400 mt-3">*Fonte: Campanha Despejo Zero.</p>`
+            },
+            rent: {
+                title: "O Peso do Aluguel",
+                content: `<p>Recife tem o <strong class="text-white">2º aluguel mais caro</strong> do país, com preço médio de <strong class="text-white">R$ 60,65/m²</strong>.</p>
+                          <p>Nos últimos 12 meses, a alta acumulada foi de <strong class="text-white text-xl">13,97%</strong>. O ônus excessivo com aluguel é a principal causa do déficit habitacional de mais de <strong class="text-white">380 mil moradias</strong> no estado.</p>`
+            },
+            profile: {
+                title: "Perfil da Ameaça",
+                content: `<p>A crise habitacional afeta desproporcionalmente mulheres e a população negra. Em números nacionais, a ameaça de despejo atinge:</p>
+                          <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Mais de <strong class="text-white">1,3 milhão de mulheres</strong></li>
+                            <li>Quase <strong class="text-white">1,4 milhão de pessoas negras</strong></li>
+                          </ul>`
+            },
+            conflict: {
+                title: "Conflitos: Campo e Cidade",
+                content: `<p>As causas das ameaças variam conforme a localidade em Pernambuco:</p>
+                          <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong class="text-white">Região Metropolitana:</strong> Especulação imobiliária e endividamento com aluguel.</li>
+                            <li><strong class="text-white">Interior do Estado:</strong> Conflitos agrários e disputas por terra.</li>
+                          </ul>`
+            }
+        };
+
+        ctaButton.addEventListener('click', () => {
+            initialState.classList.add('hidden');
+            interactiveState.classList.add('visible');
+        });
+
+        Object.keys(hotspots).forEach(key => {
+            hotspots[key].addEventListener('click', () => {
+                panelTitle.textContent = data[key].title;
+                panelContent.innerHTML = data[key].content;
+                infoPanel.classList.add('visible');
+            });
+        });
+
+        closePanelBtn.addEventListener('click', () => {
+            infoPanel.classList.remove('visible');
+        });
+
+        // Fechar painel clicando fora
+        document.getElementById('scene-container').addEventListener('click', (e) => {
+            if (infoPanel.classList.contains('visible') && !infoPanel.contains(e.target) && !e.target.closest('.shadow-hotspot')) {
+                infoPanel.classList.remove('visible');
+            }
+        });
+
+    </script>
+</body>
+</html>
+
